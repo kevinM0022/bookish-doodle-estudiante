@@ -1,0 +1,173 @@
+* {
+    box-sizing: border-box;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #a2c2e6, #f4f7fb);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 40px 20px;
+}
+
+/* ====== CONTENEDOR ====== */
+.container {
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    padding: 2.5rem;
+    width: 95%;
+    max-width: 850px;
+    animation: fadeIn 0.7s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ====== TITULOS ====== */
+h1 {
+    text-align: center;
+    color: #2c3e50;
+    font-size: 2.2rem;
+    margin-bottom: 1.5rem;
+    letter-spacing: 0.5px;
+}
+
+h2 {
+    text-align: center;
+    color: #34495e;
+    margin-top: 2rem;
+    font-size: 1.4rem;
+}
+
+/* ====== FORMULARIO ====== */
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 1rem;
+    background: #f8fafc;
+    padding: 1.5rem;
+    border-radius: 10px;
+    box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.05);
+}
+
+label {
+    color: #2c3e50;
+    font-weight: 600;
+}
+
+input {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+    font-size: 1rem;
+}
+
+input:focus {
+    outline: none;
+    border-color: #2980b9;
+    box-shadow: 0 0 6px rgba(41, 128, 185, 0.3);
+}
+
+/* ====== BOTÓN ====== */
+button {
+    background: linear-gradient(90deg, #2c3e50, #2980b9);
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.3s ease, transform 0.1s ease;
+    margin-top: 10px;
+}
+
+button:hover {
+    background: linear-gradient(90deg, #1e2f3f, #1f5e8f);
+    transform: scale(1.02);
+}
+
+/* ====== TABLA ====== */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1.5rem;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #fefefe;
+}
+
+th,
+td {
+    padding: 12px;
+    text-align: center;
+    font-size: 0.95rem;
+}
+
+th {
+    background: #2c3e50;
+    color: white;
+    letter-spacing: 0.5px;
+}
+
+tr:nth-child(even) {
+    background-color: #f4f6f7;
+}
+
+tr:hover {
+    background-color: #e8f1fa;
+    transition: 0.3s;
+}
+
+/* ====== BOTÓN ELIMINAR TODO ====== */
+.btn-clear {
+    display: block;
+    margin: 20px auto 0;
+    background: #e74c3c;
+    border: none;
+    padding: 10px 20px;
+    color: white;
+    font-weight: bold;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.btn-clear:hover {
+    background: #c0392b;
+}
+
+/* ====== RESPONSIVO ====== */
+@media (max-width: 600px) {
+    .container {
+        padding: 1.2rem;
+    }
+
+    h1 {
+        font-size: 1.7rem;
+    }
+
+    form {
+        padding: 1rem;
+    }
+
+    table,
+    th,
+    td {
+        font-size: 0.85rem;
+    }
+}

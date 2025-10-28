@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro de Estudiantes</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="container">
+
+        <!-- ===== MENÚ PRINCIPAL ===== -->
+        <section id="menu" class="active">
+            <h1>Bienvenido</h1>
+            <p style="text-align:center; color:#2c3e50;">Selecciona una opción:</p>
+            <button id="btnIrLogin">Iniciar Sesión</button>
+            <button id="btnIrRegistro">Registrar Estudiante</button>
+        </section>
+
+        <!-- ===== LOGIN ===== -->
+        <section id="login">
+            <h1>Iniciar Sesión</h1>
+            <form id="formLogin">
+                <label>Documento:</label>
+                <input type="text" id="loginDoc" required>
+                <label>Contraseña:</label>
+                <input type="password" id="loginPass" required>
+                <button type="submit">Acceder</button>
+                <div id="msgLogin" class="mensaje"></div>
+            </form>
+
+            <!-- Área que se muestra después del login exitoso -->
+            <div id="panelUsuario" style="display:none;">
+                <h2 id="saludoUsuario"></h2>
+                <h2>📋 Estudiantes Registrados</h2>
+                <table id="tablaLogin">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Documento</th>
+                            <th>Profesor</th>
+                            <th>Materias</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+
+                <button class="btn-clear" id="btnLimpiarLogin">🗑️ Borrar todos los registros</button>
+                <button id="btnCerrarSesion" style="background:#34495e; margin-top:10px;">🚪 Cerrar Sesión</button>
+            </div>
+
+            <button id="btnVolverLogin">↩️ Volver al menú</button>
+            <button id="btnIrARegistroDesdeLogin">📋 Crear cuenta</button>
+        </section>
+
+        <!-- ===== REGISTRO ===== -->
+        <section id="registro">
+            <h1>Registro de Estudiantes</h1>
+            <form id="formRegistro">
+                <label>Nombre:</label>
+                <input type="text" id="nombre" required>
+                <label>Apellido:</label>
+                <input type="text" id="apellido" required>
+                <label>Documento:</label>
+                <input type="text" id="documento" required>
+                <label>Teléfono:</label>
+                <input type="tel" id="telefono" required>
+                <label>Contraseña:</label>
+                <input type="password" id="password" required>
+                <button type="submit">Registrar</button>
+                <div id="mensaje" class="mensaje"></div>
+            </form>
+
+            <!-- Área que se muestra después del registro -->
+            <div id="panelRegistro" style="display:none;">
+                <h2>📋 Estudiantes Registrados</h2>
+                <table id="tablaRegistro">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Documento</th>
+                            <th>Profesor</th>
+                            <th>Materias</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+                <button class="btn-clear" id="btnLimpiarRegistro">🗑️ Borrar todos los registros</button>
+                <button id="btnNuevoRegistro" style="background:#2980b9; margin-top:10px;">➕ Registrar nuevo
+                    estudiante</button>
+            </div>
+
+            <button id="btnVolverRegistro">↩️ Volver al menú</button>
+        </section>
+    </div>
+
+    <script>
+        // ======= DATOS BASE =======
+        const profesores = ["Laura Jiménez", "Carlos Gómez", "Ana Ruiz", "Pedro Herrera", "María López", "Andrés Martínez"];
+        const materiasDisponibles = ["Matemáticas", "Inglés", "Geografía", "Historia", "Biología", "Arte", "Música", "Tecnología"];
+
+        const secciones = {
+            menu: document.getElementById("menu"),
+            login: document.getElementById("login"),
+            registro: document.getElementById("registro")
+        };
+
+        function mostrarSeccion(nombre) {
+            for (let s in secciones) secciones[s].style.display = "none";
+            secciones[nombre].style.display = "block";
+        }
+
+        mostrarSeccion("menu");
+
+        // ======= CLASE Y FUNCIONES =======
+        class Student {
+            constructor(nombre, apellido, documento, telefono, password, profesor, materias) {
+                this.nombre = nombre;
+                this.apellido = apellido;
+                this.documento = documento;
+                this.telefono = telefono;
+                this.password = password;
+                this.profesor = profesor;
+                this.materias = materias;
+            }
+        }
+
+        function obtenerProfesor() {
+            return profesores[Math.floor(Math.random() * profesores.length)];
+        }
+
+        function obtenerMaterias() {
+            const copia = [...materiasDisponibles];
+            return [
+                copia.splice(Math.floor(Math.random() * copia.length), 1)[0],
+                copia.splice(Math.floor(Math.random() * copia.length), 1)[0]
+            ];
+        }
+
+        function obtenerEstudiantes() {
+            return JSON.parse(localStorage.getItem("estudiantes")) || [];
+        }
+
+        function guardarEstudiante(estudiante) {
+            const lista = obtenerEstudiantes();
+            lista.push(estudiante);
+            localStorage.setItem("estudiantes", JSON.stringify(lista));
+        }
+
+        function mostrarMensaje(id, texto, tipo) {
+            const msg = document.getElementById(id);
+            msg.textContent = texto;
+            msg.className = `mensaje ${tipo}`;
+            msg.style.display = "block";
+            setTimeout(() => (msg.style.display = "none"), 4000);
+        }
+
+        function actualizarTabla(tablaId) {
+            const estudiantes = obtenerEstudiantes();
+            const tbody = document.querySelector(`#${tablaId} tbody`);
+            tbody.innerHTML = "";
+            estudiantes.forEach(e => {
+                const fila = document.createElement("tr");
+                fila.innerHTML = `
+            <td>${e.nombre} ${e.apellido}</td>
+            <td>${e.documento}</td>
+            <td>${e.profesor}</td>
+            <td>${e.materias.join(", ")}</td>`;
+                tbody.appendChild(fila);
+            });
+        }
+
+        // ======= EVENTOS =======
+
+        // Navegación
+        document.getElementById("btnIrLogin").onclick = () => mostrarSeccion("login");
+        document.getElementById("btnIrRegistro").onclick = () => mostrarSeccion("registro");
+        document.getElementById("btnVolverLogin").onclick = () => mostrarSeccion("menu");
+        document.getElementById("btnVolverRegistro").onclick = () => mostrarSeccion("menu");
+        document.getElementById("btnIrARegistroDesdeLogin").onclick = () => mostrarSeccion("registro");
+
+        // LOGIN
+        document.getElementById("formLogin").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const doc = document.getElementById("loginDoc").value.trim();
+            const pass = document.getElementById("loginPass").value.trim();
+            const lista = obtenerEstudiantes();
+            const encontrado = lista.find(e => e.documento === doc && e.password === pass);
+
+            if (encontrado) {
+                mostrarMensaje("msgLogin", "✅ Acceso concedido. Bienvenido " + encontrado.nombre, "exito");
+                setTimeout(() => {
+                    document.getElementById("formLogin").style.display = "none";
+                    document.getElementById("panelUsuario").style.display = "block";
+                    document.getElementById("saludoUsuario").textContent = `Bienvenido, ${encontrado.nombre} ${encontrado.apellido}`;
+                    actualizarTabla("tablaLogin");
+                }, 1000);
+            } else {
+                mostrarMensaje("msgLogin", "❌ Datos incorrectos o usuario no registrado.", "error");
+            }
+        });
+
+        // BOTÓN CERRAR SESIÓN
+        document.getElementById("btnCerrarSesion").onclick = () => {
+            document.getElementById("panelUsuario").style.display = "none";
+            document.getElementById("formLogin").style.display = "flex";
+            document.getElementById("formLogin").reset();
+            mostrarSeccion("menu");
+        };
+
+        // REGISTRO
+        document.getElementById("formRegistro").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const datos = {
+                nombre: document.getElementById("nombre").value.trim(),
+                apellido: document.getElementById("apellido").value.trim(),
+                documento: document.getElementById("documento").value.trim(),
+                telefono: document.getElementById("telefono").value.trim(),
+                password: document.getElementById("password").value.trim(),
+            };
+
+            const estudiantes = obtenerEstudiantes();
+            if (estudiantes.some(e => e.documento === datos.documento)) {
+                mostrarMensaje("mensaje", "❌ Documento ya registrado.", "error");
+                return;
+            }
+
+            if (datos.password.length < 5) {
+                mostrarMensaje("mensaje", "❌ Contraseña demasiado corta.", "error");
+                return;
+            }
+
+            const nuevo = new Student(
+                datos.nombre, datos.apellido, datos.documento, datos.telefono,
+                datos.password, obtenerProfesor(), obtenerMaterias()
+            );
+
+            guardarEstudiante(nuevo);
+            mostrarMensaje("mensaje", `✅ ${datos.nombre} fue registrado correctamente.`, "exito");
+
+            // Mostrar tabla después de registrarse
+            document.getElementById("formRegistro").style.display = "none";
+            document.getElementById("panelRegistro").style.display = "block";
+            actualizarTabla("tablaRegistro");
+            e.target.reset();
+        });
+
+        // BOTÓN NUEVO REGISTRO
+        document.getElementById("btnNuevoRegistro").onclick = () => {
+            document.getElementById("panelRegistro").style.display = "none";
+            document.getElementById("formRegistro").style.display = "flex";
+            document.getElementById("formRegistro").reset();
+        };
+
+        // BOTONES LIMPIAR
+        document.getElementById("btnLimpiarLogin").onclick = () => {
+            if (confirm("¿Seguro que deseas borrar todos los registros?")) {
+                localStorage.removeItem("estudiantes");
+                actualizarTabla("tablaLogin");
+            }
+        };
+
+        document.getElementById("btnLimpiarRegistro").onclick = () => {
+            if (confirm("¿Seguro que deseas borrar todos los registros?")) {
+                localStorage.removeItem("estudiantes");
+                actualizarTabla("tablaRegistro");
+            }
+        };
+
+        // Precargar estudiantes si no existen
+        window.addEventListener("DOMContentLoaded", () => {
+            if (!localStorage.getItem("estudiantes")) {
+                const base = [
+                    { nombre: "Luis", apellido: "Martínez", documento: "1001", telefono: "3001111111", password: "luis123" },
+                    { nombre: "Ana", apellido: "Pérez", documento: "1002", telefono: "3002222222", password: "ana123" },
+                    { nombre: "Carlos", apellido: "López", documento: "1003", telefono: "3003333333", password: "carlos123" },
+                    { nombre: "María", apellido: "García", documento: "1004", telefono: "3004444444", password: "maria123" },
+                    { nombre: "José", apellido: "Ramírez", documento: "1005", telefono: "3005555555", password: "jose123" }
+                ];
+                base.forEach(est => {
+                    const nuevo = new Student(est.nombre, est.apellido, est.documento, est.telefono, est.password, obtenerProfesor(), obtenerMaterias());
+                    guardarEstudiante(nuevo);
+                });
+            }
+        });
+    </script>
+</body>
+
+</html>
